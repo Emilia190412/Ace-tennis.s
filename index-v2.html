@@ -1,0 +1,1647 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="ACE">
+    <meta name="theme-color" content="#fff1f5">
+    <title>ACE – Tennis, Träning, Läger, Seriespel & Chatt</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        court: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#16a34a',
+                            600: '#15803d',
+                            700: '#166534',
+                        },
+                        tennisball: {
+                            300: '#e9ff6b',
+                            400: '#d4f824',
+                            500: '#bfe60d',
+                        },
+                        skypastel: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                        },
+                        blush: {
+                            50: '#fff5f7',
+                            100: '#ffe4ea',
+                            200: '#fecdd8',
+                            400: '#fb7185',
+                            500: '#f43f5e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background: #fff1f5;
+            color: #1e293b;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes bounce-gentle {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-4px) rotate(8deg); }
+        }
+        .tennis-ball-anim {
+            animation: bounce-gentle 3.5s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 antialiased selection:bg-rose-200 selection:text-slate-900">
+
+    <!-- ===================================================================== -->
+    <!-- VY 1: INLOGGNINGSSKÄRM (Utan snabbinlogg som admin)                    -->
+    <!-- ===================================================================== -->
+    <div id="login-screen" class="min-h-screen flex items-center justify-center p-6 sm:p-10">
+        <div class="w-full max-w-md bg-white rounded-[2rem] p-8 sm:p-10 shadow-xl shadow-rose-900/5 border border-rose-200/80 relative overflow-hidden">
+            <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-rose-400 via-sky-400 to-tennisball-400"></div>
+
+            <div class="flex flex-col items-center text-center mb-8 mt-2">
+                <div class="w-20 h-20 rounded-3xl bg-gradient-to-br from-rose-100 via-sky-50 to-emerald-50 border border-rose-200/80 flex items-center justify-center shadow-lg shadow-rose-500/10 mb-5 tennis-ball-anim">
+                    <svg class="w-12 h-12 drop-shadow-sm" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <radialGradient id="loginBallGrad" cx="35%" cy="30%" r="70%">
+                                <stop offset="0%" stop-color="#e9ff6b"/>
+                                <stop offset="55%" stop-color="#c9f21d"/>
+                                <stop offset="100%" stop-color="#9ec406"/>
+                            </radialGradient>
+                        </defs>
+                        <circle cx="32" cy="32" r="26" fill="url(#loginBallGrad)" stroke="#8eb004" stroke-width="1.5"/>
+                        <path d="M13 15C21 23 21 41 13 49" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>
+                        <path d="M51 15C43 23 43 41 51 49" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>
+                        <ellipse cx="24" cy="18" rx="5" ry="2.5" transform="rotate(-25 24 18)" fill="#ffffff" fill-opacity="0.5"/>
+                    </svg>
+                </div>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-50 border border-rose-200/80 text-rose-700 text-xs font-bold mb-3">
+                    <span>🎾 Tennis & Kompisgänget</span>
+                </div>
+                <h1 class="font-display text-4xl font-extrabold text-slate-900 tracking-tight">ACE</h1>
+                <p class="text-sm text-slate-500 mt-2 leading-relaxed max-w-xs">Logga in med ditt personliga konto för att se träningar, läger, seriespel och chatta med gänget.</p>
+            </div>
+
+            <form onsubmit="handleLogin(event)" class="space-y-5">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">Ditt namn / Användarnamn</label>
+                    <div class="relative">
+                        <i class="ph-bold ph-user text-rose-400 text-lg absolute left-4 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="login-username" required autocomplete="username" placeholder="Skriv ditt användarnamn..." class="w-full bg-rose-50/40 border border-rose-200 rounded-2xl pl-11 pr-4 py-3.5 text-slate-800 text-sm font-semibold focus:outline-none focus:border-sky-400 focus:bg-white focus:ring-4 focus:ring-sky-100 transition">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">Lösenord</label>
+                    <div class="relative">
+                        <i class="ph-bold ph-lock-key text-sky-500 text-lg absolute left-4 top-1/2 -translate-y-1/2"></i>
+                        <input type="password" id="login-password" required autocomplete="current-password" placeholder="Skriv ditt lösenord..." class="w-full bg-sky-50/40 border border-sky-200 rounded-2xl pl-11 pr-4 py-3.5 text-slate-800 text-sm font-semibold focus:outline-none focus:border-sky-400 focus:bg-white focus:ring-4 focus:ring-sky-100 transition">
+                    </div>
+                </div>
+
+                <div id="login-error" class="hidden p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 text-xs font-bold flex items-center gap-2">
+                    <i class="ph-fill ph-warning-circle text-base shrink-0"></i>
+                    <span id="login-error-text">Fel namn eller lösenord.</span>
+                </div>
+
+                <button type="submit" id="login-submit-btn" class="w-full py-4 rounded-2xl bg-gradient-to-r from-rose-400 via-pink-500 to-sky-500 hover:from-rose-500 hover:to-sky-600 text-white font-extrabold text-sm shadow-lg shadow-rose-500/20 transition transform active:scale-[0.98] flex items-center justify-center gap-2">
+                    <span>Logga in på banan</span>
+                    <i class="ph-bold ph-arrow-right text-base"></i>
+                </button>
+            </form>
+
+            <div class="mt-6 pt-5 border-t border-slate-100 text-center">
+                <p id="login-db-status" class="text-[11px] text-sky-600 font-semibold flex items-center justify-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-court-500"></span>
+                    Klar för inloggning
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- VY 2: HUVUDAPPEN                                                      -->
+    <!-- ===================================================================== -->
+    <div id="app-screen" class="hidden min-h-screen flex flex-col max-w-2xl mx-auto px-4 sm:px-6 pb-32">
+
+        <!-- Header -->
+        <header class="sticky top-3 z-30 mt-3 bg-white/95 backdrop-blur-xl rounded-3xl border border-rose-200/70 px-5 py-4 shadow-lg shadow-rose-900/5">
+            <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-100 via-sky-50 to-emerald-50 border border-rose-200/80 flex items-center justify-center shadow-sm tennis-ball-anim shrink-0">
+                        <svg class="w-8 h-8" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <radialGradient id="headerBallGrad" cx="35%" cy="30%" r="70%">
+                                    <stop offset="0%" stop-color="#e9ff6b"/>
+                                    <stop offset="55%" stop-color="#c9f21d"/>
+                                    <stop offset="100%" stop-color="#9ec406"/>
+                                </radialGradient>
+                            </defs>
+                            <circle cx="32" cy="32" r="26" fill="url(#headerBallGrad)" stroke="#8eb004" stroke-width="1.5"/>
+                            <path d="M13 15C21 23 21 41 13 49" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>
+                            <path d="M51 15C43 23 43 41 51 49" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>
+                            <ellipse cx="24" cy="18" rx="5" ry="2.5" transform="rotate(-25 24 18)" fill="#ffffff" fill-opacity="0.45"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h1 class="font-display font-extrabold text-2xl tracking-tight text-slate-900">ACE</h1>
+                            <span class="px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider rounded-full bg-tennisball-400 text-slate-900">Tennis</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1 flex items-center gap-1.5 font-medium">
+                            <span id="connection-dot" class="w-2 h-2 rounded-full bg-court-500"></span>
+                            <span id="connection-text">Sparad lokalt & i molnet</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button onclick="toggleNotifications()" title="Notiser" class="relative p-2.5 rounded-2xl bg-rose-50/70 hover:bg-rose-100 border border-rose-200/70 text-slate-600 transition">
+                        <i id="notif-icon" class="ph-bold ph-bell text-lg"></i>
+                        <span id="notif-badge" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-court-500"></span>
+                    </button>
+
+                    <div class="flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-2xl bg-sky-50/80 border border-sky-200/80">
+                        <div id="current-user-avatar" class="w-7 h-7 rounded-xl bg-gradient-to-br from-rose-400 to-sky-500 text-white font-extrabold text-xs flex items-center justify-center">A</div>
+                        <div class="hidden sm:block text-left">
+                            <p id="current-user-display" class="text-xs font-extrabold text-slate-800 leading-none">admin</p>
+                            <span id="admin-role-badge" class="hidden text-[10px] font-bold text-rose-600">Admin</span>
+                        </div>
+                    </div>
+
+                    <button onclick="logoutUser()" title="Logga ut" class="p-2.5 rounded-2xl bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-600 transition">
+                        <i class="ph-bold ph-sign-out text-lg"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Live-notisbanner -->
+            <div id="live-ticker" class="hidden mt-3 px-3.5 py-2 rounded-2xl bg-court-50 border border-court-200 text-court-700 text-xs font-bold flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 truncate">
+                    <i class="ph-fill ph-sparkle text-court-600 shrink-0"></i>
+                    <span id="live-ticker-text" class="truncate">Uppdaterad!</span>
+                </div>
+                <button onclick="document.getElementById('live-ticker').classList.add('hidden')" class="text-court-700 hover:text-slate-900">
+                    <i class="ph-bold ph-x text-xs"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Navigering: Träningar, Läger, Seriespel, Chatt & Konton -->
+        <nav class="mt-5">
+            <div id="nav-grid" class="grid grid-cols-4 gap-1.5 sm:gap-2 p-2 bg-white rounded-3xl border border-rose-200/70 shadow-sm">
+                <button id="tab-training" onclick="switchTab('training')" class="py-2.5 px-2 rounded-2xl text-xs font-bold flex items-center justify-center gap-1 transition bg-court-600 text-white shadow-md shadow-emerald-600/20">
+                    <i class="ph-bold ph-tennis-ball text-sm text-tennisball-300"></i>
+                    <span>Träningar</span>
+                    <span id="count-training" class="px-1.5 py-0.5 text-[10px] rounded-full bg-white/25 text-white font-extrabold">0</span>
+                </button>
+                <button id="tab-camp" onclick="switchTab('camp')" class="py-2.5 px-2 rounded-2xl text-xs font-bold flex items-center justify-center gap-1 transition text-slate-600 hover:text-sky-600 hover:bg-sky-50/70">
+                    <i class="ph-bold ph-tent text-sm"></i>
+                    <span>Läger</span>
+                    <span id="count-camp" class="px-1.5 py-0.5 text-[10px] rounded-full bg-sky-100 text-sky-700 font-bold">0</span>
+                </button>
+                <button id="tab-series" onclick="switchTab('series')" class="py-2.5 px-2 rounded-2xl text-xs font-bold flex items-center justify-center gap-1 transition text-slate-600 hover:text-amber-600 hover:bg-amber-50/70">
+                    <i class="ph-bold ph-trophy text-sm"></i>
+                    <span>Seriespel</span>
+                    <span id="count-series" class="px-1.5 py-0.5 text-[10px] rounded-full bg-amber-100 text-amber-700 font-bold">0</span>
+                </button>
+                <button id="tab-chat" onclick="switchTab('chat')" class="relative py-2.5 px-2 rounded-2xl text-xs font-bold flex items-center justify-center gap-1 transition text-slate-600 hover:text-rose-600 hover:bg-rose-50/70">
+                    <i class="ph-bold ph-chat-circle-dots text-sm"></i>
+                    <span>Chatt</span>
+                    <span id="chat-unread-badge" class="hidden w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white"></span>
+                </button>
+                <button id="tab-admin" onclick="switchTab('admin')" class="hidden py-2.5 px-2 rounded-2xl text-xs font-bold flex items-center justify-center gap-1 transition text-slate-600 hover:text-rose-600 hover:bg-rose-50/70">
+                    <i class="ph-bold ph-users-three text-sm"></i>
+                    <span>Konton</span>
+                    <span id="count-users" class="px-1.5 py-0.5 text-[10px] rounded-full bg-rose-100 text-rose-700 font-bold">0</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- HUVUDINNEHÅLL: Träningar, Läger & Seriespel (sorterat med närmast först) -->
+        <main id="events-container" class="flex-1 mt-6 space-y-5"></main>
+
+        <!-- CHATT-VY -->
+        <section id="chat-container" class="hidden flex-1 mt-6 flex flex-col">
+            <div class="bg-white rounded-[2rem] border border-rose-200/80 shadow-lg shadow-rose-900/5 overflow-hidden flex flex-col h-[62vh] min-h-[420px]">
+                <div class="px-6 py-4 bg-gradient-to-r from-rose-50/90 via-sky-50/90 to-emerald-50/70 border-b border-rose-100 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-rose-400 to-sky-400 text-white flex items-center justify-center shadow-sm">
+                            <i class="ph-fill ph-chats-circle text-xl"></i>
+                        </div>
+                        <div>
+                            <h2 class="font-display text-base font-extrabold text-slate-900">ACE Gruppchatt</h2>
+                            <p class="text-xs text-slate-500 font-medium">Snacka inför träning, seriespel & samåkning</p>
+                        </div>
+                    </div>
+                    <span class="px-3 py-1 rounded-full bg-white border border-sky-200 text-sky-700 text-xs font-bold flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-court-500 animate-pulse"></span>
+                        Live
+                    </span>
+                </div>
+
+                <div id="chat-messages-list" class="flex-1 overflow-y-auto p-5 space-y-4 bg-gradient-to-b from-white to-rose-50/20"></div>
+
+                <form onsubmit="sendChatMessage(event)" class="p-3.5 bg-white border-t border-rose-100 flex items-center gap-2.5">
+                    <input type="text" id="chat-input" placeholder="Skriv ett meddelande till gänget..." autocomplete="off" class="flex-1 bg-sky-50/50 border border-sky-200 rounded-2xl px-4 py-3 text-sm font-medium text-slate-800 focus:outline-none focus:border-rose-400 focus:bg-white transition">
+                    <button type="submit" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-rose-400 to-sky-500 hover:from-rose-500 hover:to-sky-600 text-white font-extrabold text-sm shadow-md shadow-rose-500/20 transition active:scale-95 flex items-center gap-1.5 shrink-0">
+                        <span>Skicka</span>
+                        <i class="ph-bold ph-paper-plane-right text-base"></i>
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- ADMIN-VY: Konton, lösenord & säkerhetskopia -->
+        <section id="admin-container" class="hidden flex-1 mt-6 space-y-6">
+            <div class="bg-white rounded-3xl border border-sky-200/80 p-6 sm:p-8 shadow-md shadow-sky-900/5">
+                <div class="flex items-center gap-3 mb-2">
+                    <div class="w-10 h-10 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center">
+                        <i class="ph-fill ph-user-plus text-xl"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-display text-lg font-extrabold text-slate-900">Skapa nytt inlogg till en kompis</h2>
+                        <p class="text-xs text-slate-500">Endast personer i denna lista kan logga in och bli kallade till pass.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Namn / Användarnamn</label>
+                        <input type="text" id="admin-new-username" placeholder="T.ex. Maja" class="w-full bg-rose-50/40 border border-rose-200 rounded-2xl px-4 py-3 text-slate-800 text-sm font-semibold focus:outline-none focus:border-sky-400 focus:bg-white transition">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Välj lösenord</label>
+                        <input type="text" id="admin-new-password" placeholder="T.ex. maja_backhand" class="w-full bg-sky-50/40 border border-sky-200 rounded-2xl px-4 py-3 text-slate-800 text-sm font-semibold focus:outline-none focus:border-sky-400 focus:bg-white transition">
+                    </div>
+                </div>
+
+                <div class="mt-4 flex items-center justify-between flex-wrap gap-3">
+                    <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 cursor-pointer select-none">
+                        <input type="checkbox" id="admin-new-isadmin" class="w-4 h-4 rounded text-sky-600 border-slate-300 focus:ring-sky-500">
+                        <span>Gör personen till administratör också</span>
+                    </label>
+                    <button onclick="adminCreateUser()" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-sky-500 to-rose-400 hover:from-sky-600 hover:to-rose-500 text-white text-sm font-extrabold shadow-md shadow-sky-500/20 transition active:scale-95 flex items-center gap-2">
+                        <i class="ph-bold ph-plus"></i>
+                        <span>Skapa konto</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-3xl border border-rose-200/80 p-6 sm:p-8 shadow-md shadow-rose-900/5">
+                <h3 class="font-display text-base font-extrabold text-slate-900 mb-4 flex items-center gap-2">
+                    <i class="ph-fill ph-shield-check text-court-600 text-xl"></i>
+                    <span>Godkända konton i gruppen</span>
+                </h3>
+                <div id="admin-users-list" class="space-y-3"></div>
+            </div>
+
+            <!-- Säkerhetskopiering / Återställning -->
+            <div class="bg-white rounded-3xl border border-emerald-200/80 p-6 sm:p-8 shadow-md shadow-emerald-900/5">
+                <h3 class="font-display text-base font-extrabold text-slate-900 mb-1 flex items-center gap-2">
+                    <i class="ph-fill ph-cloud-arrow-down text-court-600 text-xl"></i>
+                    <span>Säkerhetskopia & Synkning</span>
+                </h3>
+                <p class="text-xs text-slate-500 mb-4">Ladda ner en säkerhetskopia av alla konton, pass och chattmeddelanden eller läs in en tidigare kopia.</p>
+                <div class="flex flex-wrap gap-3">
+                    <button onclick="exportBackupData()" class="px-4 py-2.5 rounded-2xl bg-court-50 hover:bg-court-100 border border-court-200 text-court-700 text-xs font-extrabold flex items-center gap-1.5 transition">
+                        <i class="ph-bold ph-download-simple text-sm"></i>
+                        <span>Ladda ner säkerhetskopia (.json)</span>
+                    </button>
+                    <label class="px-4 py-2.5 rounded-2xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer">
+                        <i class="ph-bold ph-upload-simple text-sm"></i>
+                        <span>Återställ från fil</span>
+                        <input type="file" accept=".json" onchange="importBackupData(event)" class="hidden">
+                    </label>
+                </div>
+            </div>
+        </section>
+
+        <!-- Flytande knapp (FAB) -->
+        <div id="fab-wrapper" class="fixed bottom-6 left-0 right-0 max-w-2xl mx-auto px-6 pointer-events-none flex justify-end z-20">
+            <button onclick="openAddEventModal()" class="pointer-events-auto flex items-center gap-2.5 bg-gradient-to-r from-court-600 to-emerald-500 hover:from-court-700 hover:to-emerald-600 text-white font-extrabold text-sm px-6 py-4 rounded-2xl shadow-xl shadow-emerald-600/25 border border-emerald-400/40 transition transform active:scale-95">
+                <span class="w-6 h-6 rounded-full bg-tennisball-400 text-slate-900 flex items-center justify-center">
+                    <i class="ph-bold ph-plus text-sm"></i>
+                </span>
+                <span id="fab-label">Ny träning</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: Skapa ny Träning / Läger / Seriespel                           -->
+    <!-- ===================================================================== -->
+    <div id="modal-add-event" class="fixed inset-0 z-50 hidden bg-slate-900/25 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-6">
+        <div class="bg-white border border-rose-200 rounded-t-[2rem] sm:rounded-[2rem] w-full max-w-lg p-6 sm:p-8 shadow-2xl max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-5">
+                <h3 id="modal-event-title" class="font-display text-xl font-extrabold text-slate-900 flex items-center gap-2.5">
+                    <span class="w-9 h-9 rounded-2xl bg-emerald-100 text-court-600 flex items-center justify-center">
+                        <i class="ph-fill ph-calendar-plus text-lg"></i>
+                    </span>
+                    <span>Lägg till pass</span>
+                </h3>
+                <button onclick="closeModal('modal-add-event')" class="text-slate-400 hover:text-slate-700 p-2 rounded-2xl hover:bg-slate-100 transition">
+                    <i class="ph-bold ph-x text-lg"></i>
+                </button>
+            </div>
+
+            <div class="space-y-5">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Typ av aktivitet</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" id="type-btn-training" onclick="setEventFormType('training')" class="py-2.5 px-2 rounded-2xl border-2 border-court-600 bg-court-50 text-court-700 text-xs font-bold flex items-center justify-center gap-1.5">
+                            <i class="ph-bold ph-tennis-ball"></i> Träning
+                        </button>
+                        <button type="button" id="type-btn-camp" onclick="setEventFormType('camp')" class="py-2.5 px-2 rounded-2xl border border-slate-200 bg-slate-50 text-slate-500 text-xs font-bold flex items-center justify-center gap-1.5">
+                            <i class="ph-bold ph-tent"></i> Läger
+                        </button>
+                        <button type="button" id="type-btn-series" onclick="setEventFormType('series')" class="py-2.5 px-2 rounded-2xl border border-slate-200 bg-slate-50 text-slate-500 text-xs font-bold flex items-center justify-center gap-1.5">
+                            <i class="ph-bold ph-trophy"></i> Seriespel
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Rubrik</label>
+                    <input type="text" id="event-title" placeholder="T.ex. Onsdagstennis eller Bortamatch Seriespel" class="w-full bg-rose-50/40 border border-rose-200 rounded-2xl px-4 py-3 text-slate-800 text-sm font-semibold focus:outline-none focus:border-sky-400 focus:bg-white transition">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Startdatum</label>
+                        <input type="date" id="event-date" class="w-full bg-sky-50/40 border border-sky-200 rounded-2xl px-3.5 py-3 text-slate-800 text-sm font-semibold focus:outline-none focus:border-sky-400 focus:bg-white transition">
+                    </div>
+                    <div id="end-date-wrapper" class="hidden">
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Slutdatum</label>
+                        <input type="date" id="event-end-date" class="w-full bg-sky-50/40 border border-sky-200 rounded-2xl px-3.5 py-3 text-slate-800 text-sm font-semibold focus:outline-none focus:border-sky-400 focus:bg-white transition">
+                    </div>
+                    <div id="time-wrapper">
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Tid</label>
+                        <input type="time" id="event-time" value="18:00" class="w-full bg-sky-50/40 border border-sky-200 rounded-2xl px-3.5 py-3 text-slate-800 text-sm font-semibold focus:outline-none focus:border-sky-400 focus:bg-white transition">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Bana / Plats (valfritt)</label>
+                    <input type="text" id="event-location" placeholder="T.ex. Bana 2 • Tennishallen" class="w-full bg-rose-50/40 border border-rose-200 rounded-2xl px-4 py-3 text-slate-800 text-sm font-semibold focus:outline-none focus:border-sky-400 focus:bg-white transition">
+                </div>
+
+                <!-- Återkommande träning varje vecka -->
+                <div id="recurring-wrapper" class="p-4 rounded-2xl bg-sky-50/70 border border-sky-200/80 space-y-3">
+                    <div class="flex items-center justify-between gap-3">
+                        <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                            <input type="checkbox" id="event-recurring" onchange="toggleRecurringOptions()" class="w-5 h-5 rounded-lg text-court-600 border-sky-300 focus:ring-court-500">
+                            <div>
+                                <span class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                                    <i class="ph-bold ph-arrows-clockwise text-sky-600 text-sm"></i>
+                                    <span>Återkommande varje vecka</span>
+                                </span>
+                                <span class="block text-[11px] text-slate-500">Skapar automatiskt egna veckopass med separata närvarolistor</span>
+                            </div>
+                        </label>
+                    </div>
+
+                    <div id="recurring-details" class="hidden pt-2 border-t border-sky-200/60 flex items-center justify-between gap-3">
+                        <span class="text-xs font-bold text-slate-700">Hur många veckor framåt?</span>
+                        <select id="event-recurring-weeks" class="bg-white border border-sky-200 rounded-xl px-3.5 py-2 text-xs font-extrabold text-slate-800 focus:outline-none focus:border-sky-400">
+                            <option value="4">4 veckor (1 månad)</option>
+                            <option value="8" selected>8 veckor (2 månader)</option>
+                            <option value="12">12 veckor (3 månader)</option>
+                            <option value="16">16 veckor (hel termin)</option>
+                            <option value="26">26 veckor (halvår)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Kallade spelare -->
+                <div class="p-4 rounded-2xl bg-gradient-to-br from-rose-50/80 to-sky-50/80 border border-rose-200/80">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <label class="text-xs font-extrabold text-slate-700 uppercase tracking-wider">Kallade spelare</label>
+                        <div class="flex gap-2">
+                            <button type="button" onclick="toggleAllInvitees(true)" class="text-[11px] font-bold text-sky-600 hover:underline">Välj alla</button>
+                            <span class="text-slate-300">|</span>
+                            <button type="button" onclick="toggleAllInvitees(false)" class="text-[11px] font-bold text-slate-500 hover:underline">Avmarkera</button>
+                        </div>
+                    </div>
+                    <div id="invitees-checkbox-list" class="flex flex-wrap gap-2"></div>
+                </div>
+
+                <div class="pt-2 flex gap-3">
+                    <button type="button" onclick="closeModal('modal-add-event')" class="flex-1 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">Avbryt</button>
+                    <button type="button" onclick="saveNewEvent()" class="flex-1 py-3.5 rounded-2xl bg-gradient-to-r from-court-600 to-emerald-500 hover:from-court-700 hover:to-emerald-600 text-white font-extrabold text-sm shadow-lg shadow-emerald-600/20 transition">Spara & skicka</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast-notis -->
+    <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 hidden bg-white border border-rose-200 px-5 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-xs font-extrabold text-slate-800 whitespace-nowrap">
+        <i id="toast-icon" class="ph-fill ph-info text-sky-500 text-lg"></i>
+        <span id="toast-msg">Meddelande</span>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- LOGIK: Kraschsäker lokal lagring + Gemensam molnsynkning (Firebase)   -->
+    <!-- ===================================================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, addDoc, setDoc, deleteDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Kraschsäker lagring som fungerar både med localStorage och i sandlådemiljöer
+        const memoryFallbackStore = {};
+        const safeStorage = {
+            getItem(key) {
+                try {
+                    const val = window.localStorage.getItem(key);
+                    return val !== null ? val : (memoryFallbackStore[key] ?? null);
+                } catch (e) {
+                    return memoryFallbackStore[key] ?? null;
+                }
+            },
+            setItem(key, value) {
+                memoryFallbackStore[key] = value;
+                try {
+                    window.localStorage.setItem(key, value);
+                    return true;
+                } catch (e) {
+                    return false;
+                }
+            }
+        };
+
+        const STORAGE_KEYS = {
+            ACCOUNTS: 'ace_tennis_accounts_v2',
+            EVENTS: 'ace_tennis_events_v2',
+            CHAT: 'ace_tennis_chat_v2',
+            SESSION: 'ace_tennis_session_v2'
+        };
+
+        // Om du skapar ett eget gratis Firebase-projekt kan du klistra in din firebaseConfig här:
+        const CUSTOM_FIREBASE_CONFIG = {
+  apiKey: "AIzaSyB8ZQMGpCXKT-Y86lWdrMQ_RBSOuB5pOCk",
+  authDomain: "ace-tennis-973af.firebaseapp.com",
+  projectId: "ace-tennis-973af",
+  storageBucket: "ace-tennis-973af.firebasestorage.app",
+  messagingSenderId: "698976504584",
+  appId: "1:698976504584:web:79317334df48aaf25bbabd",
+  measurementId: "G-S92E81HNFC"
+};
+        const firebaseConfig = typeof __firebase_config !== 'undefined'
+            ? JSON.parse(__firebase_config)
+            : CUSTOM_FIREBASE_CONFIG;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'ace-tennis-app';
+
+        let db = null;
+        let auth = null;
+        let firebaseAuthUser = null;
+
+        let userAccounts = [];
+        let events = [];
+        let chatMessages = [];
+        let loggedInAccount = null;
+
+        let currentTab = 'training';
+        let formEventType = 'training';
+        let notificationsEnabled = false;
+        let isInitialLoad = true;
+        let isChatInitialLoad = true;
+
+        const todayStr = new Date().toISOString().split('T')[0];
+
+        function loadLocalState() {
+            try {
+                const rawAcc = safeStorage.getItem(STORAGE_KEYS.ACCOUNTS);
+                const rawEv = safeStorage.getItem(STORAGE_KEYS.EVENTS);
+                const rawChat = safeStorage.getItem(STORAGE_KEYS.CHAT);
+                if (rawAcc) userAccounts = JSON.parse(rawAcc);
+                if (rawEv) events = JSON.parse(rawEv);
+                if (rawChat) chatMessages = JSON.parse(rawChat);
+            } catch (err) {
+                console.warn("Kunde inte läsa lokal cache:", err);
+            }
+            ensureDefaultAccountsAndData();
+        }
+
+        function saveLocalState() {
+            const ok1 = safeStorage.setItem(STORAGE_KEYS.ACCOUNTS, JSON.stringify(userAccounts));
+            const ok2 = safeStorage.setItem(STORAGE_KEYS.EVENTS, JSON.stringify(events));
+            const ok3 = safeStorage.setItem(STORAGE_KEYS.CHAT, JSON.stringify(chatMessages));
+            if (loggedInAccount) {
+                safeStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(loggedInAccount));
+            }
+            return ok1 && ok2 && ok3;
+        }
+
+        function ensureDefaultAccountsAndData() {
+            if (!Array.isArray(userAccounts) || userAccounts.length === 0) {
+                userAccounts = [
+                    { id: 'acc-admin', username: 'admin', password: 'tennis123', isAdmin: true }
+                ];
+            }
+            if (!Array.isArray(events) || events.length === 0) {
+                const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+                events = [{
+                    id: 'ev-start-1',
+                    type: 'training',
+                    title: 'Kvällstennis & Dubbelspel',
+                    date: tomorrow,
+                    endDate: tomorrow,
+                    time: '18:30',
+                    location: 'Bana 1 & 2 • Tennishallen',
+                    invitedUsers: userAccounts.map(u => u.username),
+                    responses: {},
+                    dayResponses: {}
+                }];
+            }
+            if (!Array.isArray(chatMessages)) {
+                chatMessages = [];
+            }
+            saveLocalState();
+        }
+
+        async function initApp() {
+            loadLocalState();
+            const dateInput = document.getElementById('event-date');
+            if (dateInput) dateInput.value = todayStr;
+
+            // Återställ aktiv inloggning om sidan laddades om
+            try {
+                const savedSession = safeStorage.getItem(STORAGE_KEYS.SESSION);
+                if (savedSession) {
+                    const parsed = JSON.parse(savedSession);
+                    const found = userAccounts.find(
+                        u => u.username.trim().toLowerCase() === (parsed.username || '').trim().toLowerCase()
+                    );
+                    if (found) {
+                        loggedInAccount = found;
+                        showMainApp();
+                    }
+                }
+            } catch (e) {}
+
+            if (!firebaseConfig) {
+                document.getElementById('login-db-status').innerHTML = `<span class="w-2 h-2 rounded-full bg-court-500"></span> Klar för inloggning`;
+                updateConnectionStatus(true, "Sparad i webbläsaren");
+                return;
+            }
+
+            try {
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        firebaseAuthUser = user;
+                        document.getElementById('login-db-status').innerHTML = `<span class="w-2 h-2 rounded-full bg-court-500"></span> Synkad & klar`;
+                        updateConnectionStatus(true, "Live • Synkad mellan enheter");
+                        subscribeToCloudData();
+                    }
+                });
+            } catch (err) {
+                console.error("Molnanslutning ej tillgänglig, kör lokalt:", err);
+                updateConnectionStatus(true, "Sparad lokalt");
+            }
+        }
+
+        function subscribeToCloudData() {
+            if (!firebaseAuthUser || !db) return;
+
+            // 1. Konton
+            const accountsCol = collection(db, 'artifacts', appId, 'public', 'data', 'accounts');
+            onSnapshot(accountsCol, async (snapshot) => {
+                const remoteAccounts = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                if (remoteAccounts.length === 0) {
+                    for (const acc of userAccounts) {
+                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'accounts', acc.id), {
+                            username: acc.username,
+                            password: acc.password,
+                            isAdmin: !!acc.isAdmin
+                        });
+                    }
+                    return;
+                }
+
+                userAccounts = remoteAccounts.sort((a, b) => a.username.localeCompare(b.username, 'sv'));
+                saveLocalState();
+
+                if (loggedInAccount) {
+                    const updatedSelf = userAccounts.find(
+                        u => u.username.trim().toLowerCase() === loggedInAccount.username.trim().toLowerCase()
+                    );
+                    if (!updatedSelf) {
+                        logoutUser();
+                        return;
+                    }
+                    loggedInAccount = updatedSelf;
+                    updateHeaderUserUI();
+                }
+                renderAdminUsersList();
+                renderEvents();
+                updateTabCounts();
+            });
+
+            // 2. Träningar, Läger & Seriespel
+            const eventsCol = collection(db, 'artifacts', appId, 'public', 'data', 'events');
+            onSnapshot(eventsCol, async (snapshot) => {
+                const remoteEvents = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                if (remoteEvents.length === 0 && events.length > 0 && isInitialLoad) {
+                    for (const ev of events) {
+                        const { id, ...rest } = ev;
+                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'events', id), rest);
+                    }
+                    isInitialLoad = false;
+                    return;
+                }
+
+                if (!isInitialLoad && loggedInAccount) {
+                    snapshot.docChanges().forEach(change => {
+                        const ev = change.doc.data();
+                        if (change.type === 'added') {
+                            triggerNotification(`Ny kallelse: ${ev.title} (${formatDateSv(ev.date)})`);
+                        } else if (change.type === 'modified') {
+                            triggerNotification(`Uppdaterat pass: ${ev.title}`);
+                        }
+                    });
+                }
+
+                events = remoteEvents;
+                isInitialLoad = false;
+                saveLocalState();
+                updateTabCounts();
+                renderEvents();
+            });
+
+            // 3. Chatt
+            const chatCol = collection(db, 'artifacts', appId, 'public', 'data', 'chat');
+            onSnapshot(chatCol, (snapshot) => {
+                const msgs = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                msgs.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+
+                if (!isChatInitialLoad && loggedInAccount) {
+                    snapshot.docChanges().forEach(change => {
+                        if (change.type === 'added') {
+                            const m = change.doc.data();
+                            if (m.sender !== loggedInAccount.username) {
+                                triggerNotification(`💬 ${m.sender}: ${m.text}`);
+                                if (currentTab !== 'chat') {
+                                    document.getElementById('chat-unread-badge')?.classList.remove('hidden');
+                                }
+                            }
+                        }
+                    });
+                }
+
+                chatMessages = msgs;
+                isChatInitialLoad = false;
+                saveLocalState();
+                renderChatMessages();
+            });
+        }
+
+        // =====================================================================
+        // INLOGGNING & UTLOGGNING
+        // =====================================================================
+        window.handleLogin = function(e) {
+            if (e) e.preventDefault();
+            const rawUsername = document.getElementById('login-username').value;
+            const rawPassword = document.getElementById('login-password').value;
+            const cleanUsername = (rawUsername || '').trim().toLowerCase();
+            const cleanPassword = (rawPassword || '').trim();
+            const errorBox = document.getElementById('login-error');
+            const errorText = document.getElementById('login-error-text');
+
+            const matchedAccount = userAccounts.find(
+                acc => (acc.username || '').trim().toLowerCase() === cleanUsername && (acc.password || '').trim() === cleanPassword
+            );
+
+            if (!matchedAccount) {
+                errorText.textContent = "Fel användarnamn eller lösenord. Kontrollera uppgifterna och försök igen.";
+                errorBox.classList.remove('hidden');
+                showToast("Fel användarnamn eller lösenord.", "error");
+                return;
+            }
+
+            errorBox.classList.add('hidden');
+            loggedInAccount = matchedAccount;
+            saveLocalState();
+            showMainApp();
+            showToast(`Välkommen in, ${loggedInAccount.username}! 🎾`, "success");
+        };
+
+        function showMainApp() {
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('app-screen').classList.remove('hidden');
+            updateHeaderUserUI();
+            updateTabCounts();
+            renderEvents();
+            renderChatMessages();
+            renderAdminUsersList();
+            switchTab(currentTab);
+        }
+
+        window.logoutUser = function() {
+            loggedInAccount = null;
+            safeStorage.setItem(STORAGE_KEYS.SESSION, '');
+            document.getElementById('login-username').value = '';
+            document.getElementById('login-password').value = '';
+            document.getElementById('login-error').classList.add('hidden');
+            document.getElementById('app-screen').classList.add('hidden');
+            document.getElementById('login-screen').classList.remove('hidden');
+            showToast("Du har loggat ut.", "info");
+        };
+
+        function updateHeaderUserUI() {
+            if (!loggedInAccount) return;
+            document.getElementById('current-user-display').textContent = loggedInAccount.username;
+            document.getElementById('current-user-avatar').textContent = loggedInAccount.username.charAt(0).toUpperCase();
+
+            const adminBadge = document.getElementById('admin-role-badge');
+            const tabAdmin = document.getElementById('tab-admin');
+            const navGrid = document.getElementById('nav-grid');
+
+            if (loggedInAccount.isAdmin) {
+                adminBadge.classList.remove('hidden');
+                tabAdmin.classList.remove('hidden');
+                navGrid.className = "grid grid-cols-5 gap-1 p-2 bg-white rounded-3xl border border-rose-200/70 shadow-sm";
+            } else {
+                adminBadge.classList.add('hidden');
+                tabAdmin.classList.add('hidden');
+                navGrid.className = "grid grid-cols-4 gap-1.5 sm:gap-2 p-2 bg-white rounded-3xl border border-rose-200/70 shadow-sm";
+            }
+        }
+
+        function updateConnectionStatus(online, text) {
+            const dot = document.getElementById('connection-dot');
+            const label = document.getElementById('connection-text');
+            if (dot) dot.className = `w-2 h-2 rounded-full ${online ? 'bg-court-500' : 'bg-rose-500'}`;
+            if (label) label.textContent = text;
+        }
+
+        // =====================================================================
+        // FLIKAR & KRONOLOGISK SORTERING (Närmast i tid högst upp)
+        // =====================================================================
+        window.switchTab = function(tab) {
+            currentTab = tab;
+            const btnTraining = document.getElementById('tab-training');
+            const btnCamp = document.getElementById('tab-camp');
+            const btnSeries = document.getElementById('tab-series');
+            const btnChat = document.getElementById('tab-chat');
+            const btnAdmin = document.getElementById('tab-admin');
+
+            const eventsContainer = document.getElementById('events-container');
+            const chatContainer = document.getElementById('chat-container');
+            const adminContainer = document.getElementById('admin-container');
+            const fabWrapper = document.getElementById('fab-wrapper');
+            const fabLabel = document.getElementById('fab-label');
+
+            btnTraining.className = "py-2.5 px-1.5 rounded-2xl text-xs font-bold flex items-center justify-center gap-1 transition text-slate-600 hover:text-court-600 hover:bg-emerald-50/70";
+            btnCamp.className = "py-2.5 px-1.5 rounded-2xl text-xs font-bold flex items-center justify-center gap-1 transition text-slate-600 hover:text-sky-600 hover:bg-sky-50/70";
+            btnSeries.className = "py-2.5 px-1.5 rounded-2xl text-xs font-bold flex items-center justify-center gap-1 transition text-slate-600 hover:text-amber-600 hover:bg-amber-50/70";
+            btnChat.className = "relative py-2.5 px-1.5 rounded-2xl text-xs font-bold flex items-center justify-center gap-1 transition text-slate-600 hover:text-rose-600 hover:bg-rose-50/70";
+            btnAdmin.className = `${loggedInAccount?.isAdmin ? '' : 'hidden'} py-2.5 px-1.5 rounded-2xl text-xs font-bold flex items-center justify-center gap-1 transition text-slate-600 hover:text-rose-600 hover:bg-rose-50/70`;
+
+            eventsContainer.classList.add('hidden');
+            chatContainer.classList.add('hidden');
+            adminContainer.classList.add('hidden');
+            fabWrapper.classList.add('hidden');
+
+            if (tab === 'training') {
+                btnTraining.className = "py-2.5 px-1.5 rounded-2xl text-xs font-bold flex items-center justify-center gap-1 transition bg-court-600 text-white shadow-md shadow-emerald-600/20";
+                eventsContainer.classList.remove('hidden');
+                fabWrapper.classList.remove('hidden');
+                fabLabel.textContent = "Ny träning";
+                renderEvents();
+            } else if (tab === 'camp') {
+                btnCamp.className = "py-2.5 px-1.5 rounded-2xl text-xs font-bold flex items-center justify-center gap-1 transition bg-sky-500 text-white shadow-md shadow-sky-500/20";
+                eventsContainer.classList.remove('hidden');
+                fabWrapper.classList.remove('hidden');
+                fabLabel.textContent = "Nytt läger";
+                renderEvents();
+            } else if (tab === 'series') {
+                btnSeries.className = "py-2.5 px-1.5 rounded-2xl text-xs font-bold flex items-center justify-center gap-1 transition bg-amber-500 text-white shadow-md shadow-amber-500/20";
+                eventsContainer.classList.remove('hidden');
+                fabWrapper.classList.remove('hidden');
+                fabLabel.textContent = "Nytt seriespel";
+                renderEvents();
+            } else if (tab === 'chat') {
+                btnChat.className = "relative py-2.5 px-1.5 rounded-2xl text-xs font-bold flex items-center justify-center gap-1 transition bg-gradient-to-r from-rose-400 to-sky-500 text-white shadow-md shadow-rose-500/20";
+                document.getElementById('chat-unread-badge')?.classList.add('hidden');
+                chatContainer.classList.remove('hidden');
+                renderChatMessages();
+                scrollChatToBottom();
+            } else if (tab === 'admin') {
+                btnAdmin.className = "py-2.5 px-1.5 rounded-2xl text-xs font-bold flex items-center justify-center gap-1 transition bg-gradient-to-r from-rose-400 to-pink-500 text-white shadow-md shadow-rose-500/20";
+                adminContainer.classList.remove('hidden');
+                renderAdminUsersList();
+            }
+            updateTabCounts();
+        };
+
+        function updateTabCounts() {
+            const tCount = events.filter(e => (e.type || 'training') === 'training').length;
+            const cCount = events.filter(e => e.type === 'camp').length;
+            const sCount = events.filter(e => e.type === 'series').length;
+            const uCount = userAccounts.length;
+
+            const tEl = document.getElementById('count-training');
+            const cEl = document.getElementById('count-camp');
+            const sEl = document.getElementById('count-series');
+            const uEl = document.getElementById('count-users');
+            if (tEl) tEl.textContent = tCount;
+            if (cEl) cEl.textContent = cCount;
+            if (sEl) sEl.textContent = sCount;
+            if (uEl) uEl.textContent = uCount;
+        }
+
+        function sortEventsChronologically(list) {
+            const now = new Date();
+            const todayIso = now.toISOString().split('T')[0];
+
+            const upcoming = [];
+            const past = [];
+
+            list.forEach(ev => {
+                const compareDate = ev.endDate || ev.date || '9999-12-31';
+                if (compareDate >= todayIso) {
+                    upcoming.push(ev);
+                } else {
+                    past.push(ev);
+                }
+            });
+
+            // Kommande pass: närmast i tid (t.ex. onsdag) hamnar högst upp
+            upcoming.sort((a, b) => {
+                const dtA = `${a.date || '9999-12-31'}T${a.time || '00:00'}`;
+                const dtB = `${b.date || '9999-12-31'}T${b.time || '00:00'}`;
+                return dtA.localeCompare(dtB);
+            });
+
+            // Tidigare pass: senaste först
+            past.sort((a, b) => {
+                const dtA = `${a.date || '0000-01-01'}T${a.time || '00:00'}`;
+                const dtB = `${b.date || '0000-01-01'}T${b.time || '00:00'}`;
+                return dtB.localeCompare(dtA);
+            });
+
+            return { upcoming, past };
+        }
+
+        function renderEvents() {
+            const container = document.getElementById('events-container');
+            if (!container || !loggedInAccount) return;
+
+            const filtered = events.filter(ev => {
+                const type = ev.type || 'training';
+                return type === currentTab;
+            });
+
+            if (filtered.length === 0) {
+                const emptyLabels = {
+                    training: { title: 'Inga träningar inlagda än', sub: 'Tryck på "Ny träning" nere till höger för att kalla gänget!' },
+                    camp: { title: 'Inga läger planerade än', sub: 'Tryck på "Nytt läger" nere till höger för att lägga upp ett läger!' },
+                    series: { title: 'Inga seriespel inlagda än', sub: 'Tryck på "Nytt seriespel" nere till höger för att lägga in nästa match!' }
+                };
+                const info = emptyLabels[currentTab] || emptyLabels.training;
+                container.innerHTML = `
+                    <div class="bg-white rounded-[2rem] border border-rose-200/80 p-10 text-center shadow-sm">
+                        <div class="w-16 h-16 rounded-3xl bg-rose-50 border border-rose-200 text-rose-400 flex items-center justify-center mx-auto mb-4">
+                            <i class="ph-bold ph-tennis-ball text-3xl"></i>
+                        </div>
+                        <h3 class="font-display font-extrabold text-slate-900 text-lg">${info.title}</h3>
+                        <p class="text-xs text-slate-500 mt-1.5 max-w-xs mx-auto">${info.sub}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const { upcoming, past } = sortEventsChronologically(filtered);
+            let html = '';
+
+            if (upcoming.length > 0) {
+                html += `
+                    <div class="flex items-center justify-between px-1">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                            <i class="ph-fill ph-calendar-check text-court-600"></i>
+                            Kommande (närmast i tid högst upp)
+                        </span>
+                        <span class="text-xs font-bold text-slate-400">${upcoming.length} st</span>
+                    </div>
+                `;
+                html += upcoming.map((ev, index) => renderEventCard(ev, index === 0)).join('');
+            }
+
+            if (past.length > 0) {
+                html += `
+                    <div class="pt-4 flex items-center justify-between px-1">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Tidigare pass</span>
+                        <span class="text-xs font-bold text-slate-400">${past.length} st</span>
+                    </div>
+                `;
+                html += past.map(ev => renderEventCard(ev, false, true)).join('');
+            }
+
+            container.innerHTML = html;
+        }
+
+        function renderEventCard(ev, isNextUp = false, isPast = false) {
+            const me = loggedInAccount.username;
+            const responses = ev.responses || {};
+            const myResp = responses[me] || null;
+            const invited = Array.isArray(ev.invitedUsers) && ev.invitedUsers.length > 0
+                ? ev.invitedUsers
+                : userAccounts.map(u => u.username);
+
+            const yesList = invited.filter(u => responses[u] === 'yes');
+            const noList = invited.filter(u => responses[u] === 'no');
+            const pendingList = invited.filter(u => !responses[u]);
+
+            const badgeColors = {
+                training: 'bg-court-50 text-court-700 border-court-200',
+                camp: 'bg-sky-50 text-sky-700 border-sky-200',
+                series: 'bg-amber-50 text-amber-700 border-amber-200'
+            };
+            const typeNames = {
+                training: 'Träning',
+                camp: 'Läger',
+                series: 'Seriespel'
+            };
+
+            let campDaysHtml = '';
+            if (ev.type === 'camp' && ev.date && ev.endDate && ev.endDate >= ev.date) {
+                const days = getDaysArray(ev.date, ev.endDate);
+                const myDays = (ev.dayResponses && Array.isArray(ev.dayResponses[me])) ? ev.dayResponses[me] : [];
+                if (days.length > 1) {
+                    campDaysHtml = `
+                        <div class="mt-4 pt-4 border-t border-slate-100">
+                            <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-2">Välj vilka dagar du kan vara med:</p>
+                            <div class="flex flex-wrap gap-2">
+                                ${days.map(d => {
+                                    const active = myDays.includes(d);
+                                    return `
+                                        <button onclick="toggleCampDay('${ev.id}', '${d}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${active ? 'bg-sky-500 text-white border-sky-500 shadow-sm' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-sky-50'}">
+                                            ${active ? '✓ ' : ''}${formatShortDaySv(d)}
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+
+            return `
+                <article class="bg-white rounded-[2rem] border ${isNextUp ? 'border-court-400 ring-2 ring-court-100' : 'border-rose-200/80'} p-6 shadow-md shadow-rose-900/5 ${isPast ? 'opacity-75' : ''}">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <div class="flex items-center gap-2 flex-wrap mb-2">
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold border ${badgeColors[ev.type || 'training']}">
+                                    ${typeNames[ev.type || 'training']}
+                                </span>
+                                ${isNextUp ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-tennisball-400 text-slate-900">Nästa pass</span>` : ''}
+                            </div>
+                            <h3 class="font-display text-lg font-extrabold text-slate-900">${escapeHtml(ev.title)}</h3>
+                            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-slate-500 mt-1.5">
+                                <span class="flex items-center gap-1.5 text-slate-700">
+                                    <i class="ph-bold ph-calendar-blank text-rose-400"></i>
+                                    ${ev.type === 'camp' && ev.endDate && ev.endDate !== ev.date
+                                        ? `${formatDateSv(ev.date)} – ${formatDateSv(ev.endDate)}`
+                                        : `${formatDateSv(ev.date)}${ev.time ? ` kl. ${escapeHtml(ev.time)}` : ''}`}
+                                </span>
+                                ${ev.location ? `
+                                    <span class="flex items-center gap-1.5">
+                                        <i class="ph-bold ph-map-pin text-sky-500"></i>
+                                        ${escapeHtml(ev.location)}
+                                    </span>
+                                ` : ''}
+                            </div>
+                        </div>
+
+                        ${loggedInAccount.isAdmin ? `
+                            <button onclick="deleteEvent('${ev.id}')" title="Ta bort pass" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
+                                <i class="ph-bold ph-trash text-base"></i>
+                            </button>
+                        ` : ''}
+                    </div>
+
+                    <!-- Svarsknappar -->
+                    <div class="mt-5 grid grid-cols-2 gap-2.5">
+                        <button onclick="respondToEvent('${ev.id}', 'yes')" class="py-3 px-4 rounded-2xl text-xs font-extrabold flex items-center justify-center gap-2 border transition ${myResp === 'yes' ? 'bg-court-600 text-white border-court-600 shadow-md shadow-emerald-600/20' : 'bg-court-50/70 text-court-700 border-court-200 hover:bg-court-100'}">
+                            <i class="ph-bold ph-check-circle text-base"></i>
+                            <span>Kommer (${yesList.length})</span>
+                        </button>
+                        <button onclick="respondToEvent('${ev.id}', 'no')" class="py-3 px-4 rounded-2xl text-xs font-extrabold flex items-center justify-center gap-2 border transition ${myResp === 'no' ? 'bg-rose-500 text-white border-rose-500 shadow-md shadow-rose-500/20' : 'bg-rose-50/70 text-rose-700 border-rose-200 hover:bg-rose-100'}">
+                            <i class="ph-bold ph-x-circle text-base"></i>
+                            <span>Kan inte (${noList.length})</span>
+                        </button>
+                    </div>
+
+                    ${campDaysHtml}
+
+                    <!-- Närvarolista -->
+                    <div class="mt-4 pt-4 border-t border-slate-100 space-y-2 text-xs">
+                        <div class="flex items-start gap-2">
+                            <span class="font-extrabold text-court-700 shrink-0">Kommer:</span>
+                            <span class="text-slate-600 font-medium">${yesList.length > 0 ? yesList.map(escapeHtml).join(', ') : 'Ingen anmäld än'}</span>
+                        </div>
+                        ${noList.length > 0 ? `
+                            <div class="flex items-start gap-2">
+                                <span class="font-extrabold text-rose-600 shrink-0">Kan inte:</span>
+                                <span class="text-slate-500 font-medium">${noList.map(escapeHtml).join(', ')}</span>
+                            </div>
+                        ` : ''}
+                        ${pendingList.length > 0 ? `
+                            <div class="flex items-start gap-2">
+                                <span class="font-extrabold text-slate-400 shrink-0">Ej svarat:</span>
+                                <span class="text-slate-400 font-medium">${pendingList.map(escapeHtml).join(', ')}</span>
+                            </div>
+                        ` : ''}
+                    </div>
+                </article>
+            `;
+        }
+
+        window.respondToEvent = async function(eventId, answer) {
+            if (!loggedInAccount) return;
+            const ev = events.find(e => e.id === eventId);
+            if (!ev) return;
+
+            const me = loggedInAccount.username;
+            const updatedResponses = { ...(ev.responses || {}), [me]: answer };
+            ev.responses = updatedResponses;
+            saveLocalState();
+            renderEvents();
+
+            if (db && firebaseAuthUser) {
+                try {
+                    await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'events', eventId), {
+                        responses: updatedResponses
+                    });
+                } catch (err) {
+                    console.error("Kunde inte synka svar till molnet:", err);
+                }
+            }
+            showToast(answer === 'yes' ? "Du är anmäld! 🎾" : "Svar sparat: Kan inte.", "success");
+        };
+
+        window.toggleCampDay = async function(eventId, dateStr) {
+            if (!loggedInAccount) return;
+            const ev = events.find(e => e.id === eventId);
+            if (!ev) return;
+
+            const me = loggedInAccount.username;
+            const dayResponses = { ...(ev.dayResponses || {}) };
+            const currentDays = Array.isArray(dayResponses[me]) ? [...dayResponses[me]] : [];
+            const idx = currentDays.indexOf(dateStr);
+            if (idx >= 0) currentDays.splice(idx, 1);
+            else currentDays.push(dateStr);
+
+            dayResponses[me] = currentDays;
+            ev.dayResponses = dayResponses;
+            saveLocalState();
+            renderEvents();
+
+            if (db && firebaseAuthUser) {
+                try {
+                    await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'events', eventId), {
+                        dayResponses
+                    });
+                } catch (err) {}
+            }
+        };
+
+        window.deleteEvent = async function(eventId) {
+            events = events.filter(e => e.id !== eventId);
+            saveLocalState();
+            updateTabCounts();
+            renderEvents();
+
+            if (db && firebaseAuthUser) {
+                try {
+                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'events', eventId));
+                } catch (err) {}
+            }
+            showToast("Passet togs bort.", "info");
+        };
+
+        // =====================================================================
+        // ADMIN: SKAPA & TA BORT KONTON + SÄKERHETSKOPIA
+        // =====================================================================
+        window.adminCreateUser = async function() {
+            const usernameInput = document.getElementById('admin-new-username');
+            const passwordInput = document.getElementById('admin-new-password');
+            const isAdminInput = document.getElementById('admin-new-isadmin');
+
+            const username = usernameInput.value.trim();
+            const password = passwordInput.value.trim();
+            const isAdmin = isAdminInput.checked;
+
+            if (!username || !password) {
+                showToast("Fyll i både namn och lösenord!", "warning");
+                return;
+            }
+
+            const exists = userAccounts.some(u => u.username.trim().toLowerCase() === username.toLowerCase());
+            if (exists) {
+                showToast("Det finns redan ett konto med det namnet!", "error");
+                return;
+            }
+
+            const newAcc = {
+                id: 'acc-' + Date.now(),
+                username,
+                password,
+                isAdmin
+            };
+
+            userAccounts.push(newAcc);
+            saveLocalState();
+            updateTabCounts();
+            renderAdminUsersList();
+
+            usernameInput.value = '';
+            passwordInput.value = '';
+            isAdminInput.checked = false;
+
+            if (db && firebaseAuthUser) {
+                try {
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'accounts', newAcc.id), {
+                        username: newAcc.username,
+                        password: newAcc.password,
+                        isAdmin: newAcc.isAdmin
+                    });
+                } catch (err) {
+                    console.error("Kunde inte synka konto till molnet:", err);
+                }
+            }
+            showToast(`Konto skapat för ${username}!`, "success");
+        };
+
+        window.adminDeleteUser = async function(accountId) {
+            const target = userAccounts.find(u => u.id === accountId);
+            if (!target) return;
+            if (loggedInAccount && target.id === loggedInAccount.id) {
+                showToast("Du kan inte ta bort ditt eget inloggade konto.", "warning");
+                return;
+            }
+
+            userAccounts = userAccounts.filter(u => u.id !== accountId);
+            saveLocalState();
+            updateTabCounts();
+            renderAdminUsersList();
+
+            if (db && firebaseAuthUser) {
+                try {
+                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'accounts', accountId));
+                } catch (err) {}
+            }
+            showToast(`Kontot för ${target.username} togs bort.`, "info");
+        };
+
+        function renderAdminUsersList() {
+            const listEl = document.getElementById('admin-users-list');
+            if (!listEl) return;
+
+            listEl.innerHTML = userAccounts.map(acc => `
+                <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-rose-50/40 border border-rose-100">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-400 to-sky-500 text-white font-extrabold text-xs flex items-center justify-center">
+                            ${escapeHtml(acc.username.charAt(0).toUpperCase())}
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-sm font-extrabold text-slate-800">${escapeHtml(acc.username)}</span>
+                                ${acc.isAdmin ? '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-extrabold">Admin</span>' : ''}
+                            </div>
+                            <p class="text-xs text-slate-500 font-mono">Lösenord: ${escapeHtml(acc.password)}</p>
+                        </div>
+                    </div>
+                    ${loggedInAccount && acc.id !== loggedInAccount.id ? `
+                        <button onclick="adminDeleteUser('${acc.id}')" title="Ta bort konto" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-100 transition">
+                            <i class="ph-bold ph-trash text-base"></i>
+                        </button>
+                    ` : '<span class="text-[11px] font-bold text-slate-400 px-2">Du</span>'}
+                </div>
+            `).join('');
+        }
+
+        window.exportBackupData = function() {
+            const payload = {
+                exportedAt: new Date().toISOString(),
+                userAccounts,
+                events,
+                chatMessages
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `ace-tennis-backup-${todayStr}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("Säkerhetskopia nedladdad!", "success");
+        };
+
+        window.importBackupData = function(e) {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async (ev) => {
+                try {
+                    const data = JSON.parse(ev.target.result);
+                    if (Array.isArray(data.userAccounts)) userAccounts = data.userAccounts;
+                    if (Array.isArray(data.events)) events = data.events;
+                    if (Array.isArray(data.chatMessages)) chatMessages = data.chatMessages;
+                    saveLocalState();
+                    updateTabCounts();
+                    renderAdminUsersList();
+                    renderEvents();
+                    renderChatMessages();
+                    showToast("Säkerhetskopia återställd!", "success");
+                } catch (err) {
+                    showToast("Ogiltig säkerhetskopia.", "error");
+                }
+            };
+            reader.readAsText(file);
+        };
+
+        // =====================================================================
+        // CHATT
+        // =====================================================================
+        window.sendChatMessage = async function(e) {
+            e.preventDefault();
+            if (!loggedInAccount) return;
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            input.value = '';
+            const msgData = {
+                id: 'msg-' + Date.now(),
+                sender: loggedInAccount.username,
+                text,
+                createdAt: Date.now()
+            };
+
+            chatMessages.push(msgData);
+            saveLocalState();
+            renderChatMessages();
+            scrollChatToBottom();
+
+            if (db && firebaseAuthUser) {
+                try {
+                    const { id, ...rest } = msgData;
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'chat', id), rest);
+                } catch (err) {
+                    console.error(err);
+                }
+            }
+        };
+
+        function renderChatMessages() {
+            const listEl = document.getElementById('chat-messages-list');
+            if (!listEl) return;
+
+            if (chatMessages.length === 0) {
+                listEl.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center py-10">
+                        <div class="w-14 h-14 rounded-3xl bg-rose-50 border border-rose-200 text-rose-400 flex items-center justify-center mb-3">
+                            <i class="ph-bold ph-chat-teardrop-text text-2xl"></i>
+                        </div>
+                        <p class="font-display font-bold text-slate-800 text-sm">Inga meddelanden än</p>
+                        <p class="text-xs text-slate-400 mt-1 max-w-xs">Skriv första meddelandet till kompisarna här nere!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const myName = loggedInAccount ? loggedInAccount.username : "";
+
+            listEl.innerHTML = chatMessages.map(msg => {
+                const isMe = msg.sender === myName;
+                const timeStr = msg.createdAt
+                    ? new Date(msg.createdAt).toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' })
+                    : '';
+
+                if (isMe) {
+                    return `
+                    <div class="flex flex-col items-end">
+                        <div class="flex items-center gap-1.5 mb-1 px-1">
+                            <span class="text-[11px] font-semibold text-slate-400">${timeStr}</span>
+                            <span class="text-xs font-extrabold text-sky-700">Du</span>
+                        </div>
+                        <div class="max-w-[82%] px-4 py-3 rounded-2xl rounded-tr-sm bg-gradient-to-r from-sky-500 to-rose-400 text-white text-sm font-medium shadow-sm leading-relaxed break-words">
+                            ${escapeHtml(msg.text)}
+                        </div>
+                    </div>
+                    `;
+                }
+
+                return `
+                <div class="flex items-start gap-2.5">
+                    <div class="w-8 h-8 rounded-full bg-gradient-to-br from-rose-100 to-sky-100 border border-rose-200 text-slate-800 font-extrabold text-xs flex items-center justify-center shrink-0 mt-5">
+                        ${escapeHtml((msg.sender || '?').charAt(0).toUpperCase())}
+                    </div>
+                    <div class="flex flex-col items-start max-w-[82%]">
+                        <div class="flex items-center gap-2 mb-1 px-1">
+                            <span class="text-xs font-extrabold text-slate-700">${escapeHtml(msg.sender)}</span>
+                            <span class="text-[11px] font-semibold text-slate-400">${timeStr}</span>
+                        </div>
+                        <div class="px-4 py-3 rounded-2xl rounded-tl-sm bg-white border border-rose-200/80 text-slate-800 text-sm font-medium shadow-sm leading-relaxed break-words">
+                            ${escapeHtml(msg.text)}
+                        </div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+
+            if (currentTab === 'chat') {
+                scrollChatToBottom();
+            }
+        }
+
+        function scrollChatToBottom() {
+            const listEl = document.getElementById('chat-messages-list');
+            if (listEl) {
+                setTimeout(() => {
+                    listEl.scrollTop = listEl.scrollHeight;
+                }, 40);
+            }
+        }
+
+        // =====================================================================
+        // MODAL: NY TRÄNING / LÄGER / SERIESPEL
+        // =====================================================================
+        window.openAddEventModal = function() {
+            const targetType = ['training', 'camp', 'series'].includes(currentTab) ? currentTab : 'training';
+            setEventFormType(targetType);
+            document.getElementById('event-title').value = '';
+            document.getElementById('event-location').value = '';
+            document.getElementById('event-recurring').checked = false;
+            document.getElementById('recurring-details').classList.add('hidden');
+            renderInviteesCheckboxes();
+            openModal('modal-add-event');
+        };
+
+        window.toggleRecurringOptions = function() {
+            const isChecked = document.getElementById('event-recurring').checked;
+            const details = document.getElementById('recurring-details');
+            if (isChecked) details.classList.remove('hidden');
+            else details.classList.add('hidden');
+        };
+
+        function renderInviteesCheckboxes() {
+            const container = document.getElementById('invitees-checkbox-list');
+            container.innerHTML = userAccounts.map(acc => `
+                <label class="cursor-pointer select-none">
+                    <input type="checkbox" name="invitee-cb" value="${escapeHtml(acc.username)}" checked class="peer sr-only">
+                    <div class="px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-500 peer-checked:bg-sky-500 peer-checked:text-white peer-checked:border-sky-500 shadow-sm transition flex items-center gap-1.5">
+                        <i class="ph-bold ph-check text-xs"></i>
+                        <span>${escapeHtml(acc.username)}</span>
+                    </div>
+                </label>
+            `).join('');
+        }
+
+        window.toggleAllInvitees = function(checked) {
+            document.querySelectorAll('input[name="invitee-cb"]').forEach(cb => {
+                cb.checked = checked;
+            });
+        };
+
+        window.setEventFormType = function(type) {
+            formEventType = type;
+            const btnT = document.getElementById('type-btn-training');
+            const btnC = document.getElementById('type-btn-camp');
+            const btnS = document.getElementById('type-btn-series');
+            const endWrap = document.getElementById('end-date-wrapper');
+            const timeWrap = document.getElementById('time-wrapper');
+            const recurringWrap = document.getElementById('recurring-wrapper');
+
+            btnT.className = "py-2.5 px-2 rounded-2xl border border-slate-200 bg-slate-50 text-slate-500 text-xs font-bold flex items-center justify-center gap-1.5";
+            btnC.className = "py-2.5 px-2 rounded-2xl border border-slate-200 bg-slate-50 text-slate-500 text-xs font-bold flex items-center justify-center gap-1.5";
+            btnS.className = "py-2.5 px-2 rounded-2xl border border-slate-200 bg-slate-50 text-slate-500 text-xs font-bold flex items-center justify-center gap-1.5";
+
+            if (type === 'training') {
+                btnT.className = "py-2.5 px-2 rounded-2xl border-2 border-court-600 bg-court-50 text-court-700 text-xs font-bold flex items-center justify-center gap-1.5";
+                endWrap.classList.add('hidden');
+                timeWrap.classList.remove('hidden');
+                recurringWrap.classList.remove('hidden');
+            } else if (type === 'camp') {
+                btnC.className = "py-2.5 px-2 rounded-2xl border-2 border-sky-500 bg-sky-50 text-sky-700 text-xs font-bold flex items-center justify-center gap-1.5";
+                endWrap.classList.remove('hidden');
+                timeWrap.classList.add('hidden');
+                recurringWrap.classList.add('hidden');
+                const startVal = document.getElementById('event-date').value || todayStr;
+                document.getElementById('event-end-date').value = startVal;
+            } else if (type === 'series') {
+                btnS.className = "py-2.5 px-2 rounded-2xl border-2 border-amber-500 bg-amber-50 text-amber-700 text-xs font-bold flex items-center justify-center gap-1.5";
+                endWrap.classList.add('hidden');
+                timeWrap.classList.remove('hidden');
+                recurringWrap.classList.add('hidden');
+            }
+        };
+
+        function addDaysToDateStr(dateStr, daysToAdd) {
+            const d = new Date(dateStr + 'T12:00:00');
+            d.setDate(d.getDate() + daysToAdd);
+            return d.toISOString().split('T')[0];
+        }
+
+        window.saveNewEvent = async function() {
+            const title = document.getElementById('event-title').value.trim();
+            const date = document.getElementById('event-date').value;
+            const endDate = document.getElementById('event-end-date').value;
+            const time = document.getElementById('event-time').value;
+            const location = document.getElementById('event-location').value.trim();
+            const isRecurring = formEventType === 'training' && document.getElementById('event-recurring').checked;
+            const weeksCount = isRecurring ? parseInt(document.getElementById('event-recurring-weeks').value, 10) : 1;
+
+            const selectedInvitees = Array.from(document.querySelectorAll('input[name="invitee-cb"]:checked')).map(cb => cb.value);
+
+            if (!title || !date) {
+                showToast("Fyll i rubrik och datum!", "warning");
+                return;
+            }
+            if (selectedInvitees.length === 0) {
+                showToast("Välj minst en person som ska bli kallad!", "warning");
+                return;
+            }
+
+            for (let w = 0; w < weeksCount; w++) {
+                const eventDate = addDaysToDateStr(date, w * 7);
+                const newId = `ev-${Date.now()}-${w}`;
+                const newEvent = {
+                    id: newId,
+                    type: formEventType,
+                    title,
+                    date: eventDate,
+                    endDate: formEventType === 'camp' ? (endDate || date) : eventDate,
+                    time: formEventType !== 'camp' ? time : '',
+                    location,
+                    invitedUsers: selectedInvitees,
+                    responses: {},
+                    dayResponses: {}
+                };
+
+                events.push(newEvent);
+
+                if (db && firebaseAuthUser) {
+                    try {
+                        const { id, ...rest } = newEvent;
+                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'events', id), rest);
+                    } catch (e) {
+                        console.error(e);
+                    }
+                }
+            }
+
+            saveLocalState();
+            updateTabCounts();
+            renderEvents();
+            closeModal('modal-add-event');
+            switchTab(formEventType);
+
+            if (isRecurring) {
+                showToast(`Skapade ${weeksCount} veckoträningar automatiskt! 🎾`, "success");
+            } else {
+                showToast(`Kallelse skickad till ${selectedInvitees.length} spelare! 🎾`, "success");
+            }
+        };
+
+        // =====================================================================
+        // NOTISER & HJÄLPFUNKTIONER
+        // =====================================================================
+        window.toggleNotifications = async function() {
+            const icon = document.getElementById('notif-icon');
+            const badge = document.getElementById('notif-badge');
+
+            if (!notificationsEnabled) {
+                if ("Notification" in window) {
+                    const perm = await Notification.requestPermission();
+                    notificationsEnabled = true;
+                    icon.className = "ph-fill ph-bell-ringing text-lg text-court-600";
+                    badge.classList.remove('hidden');
+                    showToast(perm === "granted" ? "Notiser aktiverade!" : "Inbyggda notiser aktiverade!", "success");
+                } else {
+                    notificationsEnabled = true;
+                    icon.className = "ph-fill ph-bell text-lg text-court-600";
+                    badge.classList.remove('hidden');
+                    showToast("Inbyggda notiser aktiverade!", "success");
+                }
+            } else {
+                notificationsEnabled = false;
+                icon.className = "ph-bold ph-bell text-lg";
+                badge.classList.add('hidden');
+                showToast("Notiser pausade.", "info");
+            }
+        };
+
+        function triggerNotification(message) {
+            const ticker = document.getElementById('live-ticker');
+            const tickerText = document.getElementById('live-ticker-text');
+            if (ticker && tickerText) {
+                tickerText.textContent = message;
+                ticker.classList.remove('hidden');
+            }
+
+            if (notificationsEnabled && "Notification" in window && Notification.permission === "granted") {
+                try {
+                    new Notification("ACE Tennis", { body: message });
+                } catch (e) {}
+            }
+        }
+
+        function getDaysArray(startStr, endStr) {
+            const arr = [];
+            let dt = new Date(startStr + 'T12:00:00');
+            const end = new Date(endStr + 'T12:00:00');
+            let safety = 0;
+            while (dt <= end && safety < 21) {
+                arr.push(dt.toISOString().split('T')[0]);
+                dt.setDate(dt.getDate() + 1);
+                safety++;
+            }
+            return arr;
+        }
+
+        function formatDateSv(dateStr) {
+            if (!dateStr) return '';
+            const d = new Date(dateStr + 'T12:00:00');
+            return d.toLocaleDateString('sv-SE', { weekday: 'short', day: 'numeric', month: 'short' });
+        }
+
+        function formatShortDaySv(dateStr) {
+            if (!dateStr) return '';
+            const d = new Date(dateStr + 'T12:00:00');
+            return d.toLocaleDateString('sv-SE', { weekday: 'short', day: 'numeric', month: 'numeric' });
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
+        }
+
+        window.openModal = function(id) {
+            document.getElementById(id).classList.remove('hidden');
+        };
+
+        window.closeModal = function(id) {
+            document.getElementById(id).classList.add('hidden');
+        };
+
+        let toastTimer = null;
+        function showToast(msg, type = "info") {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-msg');
+            const toastIcon = document.getElementById('toast-icon');
+
+            toastMsg.textContent = msg;
+            if (type === "success") toastIcon.className = "ph-fill ph-check-circle text-court-600 text-lg";
+            else if (type === "warning") toastIcon.className = "ph-fill ph-warning-circle text-amber-500 text-lg";
+            else if (type === "error") toastIcon.className = "ph-fill ph-x-circle text-rose-500 text-lg";
+            else toastIcon.className = "ph-fill ph-info text-sky-500 text-lg";
+
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+        }
+
+        initApp();
+    </script>
+</body>
+</html>
